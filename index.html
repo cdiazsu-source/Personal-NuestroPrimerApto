@@ -19,6 +19,7 @@
     <nav class="wrap tabs" id="tabs">
       <button data-tab="resumen" class="active">Resumen</button>
       <button data-tab="movimientos">Movimientos</button>
+      <button data-tab="documentos">Documentos</button>
       <button data-tab="simulador">Simulador</button>
       <button data-tab="config">Configuración</button>
     </nav>
@@ -27,6 +28,8 @@
   <main class="wrap">
     <!-- RESUMEN -->
     <section id="tab-resumen" class="tab">
+      <div id="hero" class="card hero"></div>
+      <input type="file" id="photo-input" accept="image/*" hidden>
       <div id="settlement"></div>
       <div id="kpis" class="grid two"></div>
       <h2>Estado de los créditos</h2>
@@ -78,6 +81,30 @@
         <div class="table-wrap">
           <table id="mov-table"></table>
         </div>
+      </div>
+    </section>
+
+    <!-- DOCUMENTOS -->
+    <section id="tab-documentos" class="tab" hidden>
+      <form id="doc-form" class="card form-grid" autocomplete="off">
+        <h2>Agregar enlace de Drive</h2>
+        <label>Título <input type="text" name="title" maxlength="80" required placeholder="Ej. Recibo cuota enero"></label>
+        <label>Enlace (Drive u otro) <input type="url" name="url" required placeholder="https://drive.google.com/..."></label>
+        <label>Etiqueta <select name="tag" id="doc-tag-select"></select></label>
+        <label>Nota <input type="text" name="note" maxlength="120" placeholder="Opcional"></label>
+        <div class="actions span"><button type="submit" class="btn primary">Guardar enlace</button></div>
+      </form>
+      <div class="card">
+        <h2>Etiquetas</h2>
+        <ul class="chips" id="doc-tags"></ul>
+        <div class="row" style="margin-top:.6rem">
+          <input type="text" id="new-tag" maxlength="30" placeholder="Nueva etiqueta">
+          <button type="button" class="btn" id="add-tag">Agregar etiqueta</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Archivos y documentos</h2>
+        <div id="doc-list"></div>
       </div>
     </section>
 

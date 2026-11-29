@@ -8,7 +8,7 @@ import * as UI from './ui.js';
 
 const $ = (sel) => document.querySelector(sel);
 let state = S.loadState();
-const view = { tab: 'resumen', credit: 'all', user: 'all', editingId: null };
+const view = { tab: 'resumen', credit: 'all', user: 'all', docTag: 'all', editingId: null };
 let lumps = [{ month: 12, amount: 5000000 }];
 
 /* ---------- Render ---------- */
@@ -21,6 +21,7 @@ function render() {
   UI.refreshLabels(state);
   UI.renderResumen(state, view);
   UI.renderMovimientos(state, view);
+  UI.renderDocs(state, view);
   renderSimulation();
 }
 
@@ -198,6 +199,77 @@ $('#btn-clear').addEventListener('click', () => {
   if (!confirm('Se borrarán todos los movimientos registrados. ¿Continuar?')) return;
   state.movements = [];
   persistAndRender();
+});
+
+/* ---------- Foto del apto ---------- */
+/** Reduce la imagen a ≤1000px y la guarda como JPEG en base64 (cabe en localStorage). */
+function loadPhoto(file) {
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    state.photo = c.toDataURL('image/jpeg', 0.8);
+    persistAndRender();
+  };
+  img.onerror = () => UI.toast('No se pudo leer la imagen.');
+  img.src = url;
+}
+$('#hero').addEventListener('click', (e) => {
+  const act = e.target.dataset.act;
+  if (act === 'photo-add') $('#photo-input').click();
+  if (act === 'photo-del') { state.photo = ''; persistAndRender(); }
+});
+$('#photo-input').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) loadPhoto(f);
+});
+
+/* ---------- Documentos (enlaces de Drive) ---------- */
+$('#doc-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target.elements;
+  let url;
+  try { url = new URL(f.url.value.trim()); } catch { return UI.toast('Enlace inválido.'); }
+  if (!['http:', 'https:'].includes(url.protocol)) return UI.toast('Solo se permiten enlaces http(s).');
+  state.docs.unshift({ id: S.uid(), title: f.title.value.trim(), url: url.href, tag: f.tag.value, note: f.note.value.trim() });
+  e.target.reset();
+  persistAndRender();
+  UI.toast('Enlace guardado.');
+});
+$('#add-tag').addEventListener('click', () => {
+  const t = $('#new-tag').value.trim();
+  if (!t) return;
+  if (state.docTags.includes(t)) return UI.toast('Esa etiqueta ya existe.');
+  state.docTags.push(t);
+  $('#new-tag').value = '';
+  persistAndRender();
+});
+$('#doc-tags').addEventListener('click', (e) => {
+  const d = e.target.dataset;
+  if (d.tag !== undefined) { view.docTag = d.tag; render(); }
+  if (d.rename !== undefined) {
+    const nt = (prompt('Nuevo nombre de la etiqueta:', d.rename) || '').trim();
+    if (!nt || nt === d.rename || state.docTags.includes(nt)) return;
+    state.docTags[state.docTags.indexOf(d.rename)] = nt;
+    state.docs.forEach((x) => { if (x.tag === d.rename) x.tag = nt; });
+    if (view.docTag === d.rename) view.docTag = nt;
+    persistAndRender();
+  }
+  if (d.deltag !== undefined && confirm(`¿Eliminar la etiqueta "${d.deltag}"? Los enlaces quedarán "Sin etiqueta".`)) {
+    state.docTags = state.docTags.filter((t) => t !== d.deltag);
+    state.docs.forEach((x) => { if (x.tag === d.deltag) x.tag = 'Sin etiqueta'; });
+    if (view.docTag === d.deltag) view.docTag = 'all';
+    persistAndRender();
+  }
+});
+$('#doc-list').addEventListener('click', (e) => {
+  const id = e.target.dataset.deldoc;
+  if (id && confirm('¿Eliminar este enlace?')) { state.docs = state.docs.filter((x) => x.id !== id); persistAndRender(); }
 });
 
 /* ---------- Arranque ---------- */

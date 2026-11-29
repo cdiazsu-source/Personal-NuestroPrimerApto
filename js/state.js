@@ -7,6 +7,18 @@ const STORAGE_KEY = 'nuestroPrimerApto.v1';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
+export const DEFAULT_TAGS = ['Recibo', 'Escritura', 'Contrato', 'Crédito', 'Remodelación', 'Otro'];
+
+/** Completa campos nuevos y migra nombres por defecto antiguos. */
+function normalize(s) {
+  s.photo = s.photo || '';
+  s.docTags = Array.isArray(s.docTags) ? s.docTags : [...DEFAULT_TAGS];
+  s.docs = Array.isArray(s.docs) ? s.docs : [];
+  if (s.users.u1 === 'Usuario 1') s.users.u1 = 'Cesar Diaz';
+  if (s.users.u2 === 'Usuario 2') s.users.u2 = 'Juan Peña';
+  return s;
+}
+
 /** Datos de ejemplo para probar el 50/50 y el simulador de inmediato. */
 export function seedState() {
   const credits = {
@@ -48,10 +60,13 @@ export function seedState() {
   add('remo', 'extra', 'u2', 3000000, '2026-04-20', 'Abono extra a capital');
 
   return {
-    users: { u1: 'Usuario 1', u2: 'Usuario 2' },
+    users: { u1: 'Cesar Diaz', u2: 'Juan Peña' },
     split: { u1: pct1 },
     credits,
     movements,
+    photo: '',
+    docTags: [...DEFAULT_TAGS],
+    docs: [],
   };
 }
 
@@ -61,7 +76,7 @@ export function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (isValidState(parsed)) return parsed;
+      if (isValidState(parsed)) return normalize(parsed);
     }
   } catch { /* localStorage no disponible o JSON corrupto */ }
   return seedState();
@@ -82,5 +97,5 @@ export const exportJSON = (state) => JSON.stringify(state, null, 2);
 export function importJSON(text) {
   const parsed = JSON.parse(text);
   if (!isValidState(parsed)) throw new Error('El archivo no tiene el formato esperado.');
-  return parsed;
+  return normalize(parsed);
 }

@@ -78,6 +78,34 @@ export function renderResumen(state, view) {
   const s = settlement(movs, state.split.u1);
   const p2 = 100 - state.split.u1;
 
+  // Apartado principal: foto del apto + resumen de pagos
+  const ids0 = view.credit === 'all' ? Object.keys(state.credits) : [view.credit];
+  const sts = ids0.map((id) => creditStatus(state.credits[id], state.movements));
+  const owed = sts.reduce((a, x) => a + x.balance, 0);
+  const initial = ids0.reduce((a, id) => a + state.credits[id].principal, 0);
+  const interest = sts.reduce((a, x) => a + x.interestPaid, 0);
+  const progress = initial > 0 ? (1 - owed / initial) * 100 : 0;
+  const photoHtml = state.photo
+    ? `<img src="${esc(state.photo)}" alt="Foto del apartamento">` : '<div class="placeholder">🏠<br>Agrega una foto del apto</div>';
+  $('#hero').innerHTML = `
+    <div class="photo">${photoHtml}
+      <div class="photo-actions">
+        <button class="btn small" data-act="photo-add">${state.photo ? 'Cambiar foto' : 'Subir foto'}</button>
+        ${state.photo ? '<button class="btn small danger" data-act="photo-del">Quitar</button>' : ''}
+      </div></div>
+    <div class="summary">
+      <h2>Resumen de pagos · ${view.credit === 'all' ? 'Consolidado' : esc(state.credits[view.credit].name)}</h2>
+      <div class="stats">
+        <div class="stat"><div class="label">Total pagado</div><div class="value">${fmtMoney(s.total)}</div></div>
+        <div class="stat"><div class="label">Saldo pendiente</div><div class="value">${fmtMoney(owed)}</div></div>
+        <div class="stat"><div class="label">Intereses pagados</div><div class="value">${fmtMoney(interest)}</div></div>
+        <div class="stat"><div class="label">${esc(u1)}</div><div class="value">${fmtMoney(s.paid1)}</div></div>
+        <div class="stat"><div class="label">${esc(u2)}</div><div class="value">${fmtMoney(s.paid2)}</div></div>
+        <div class="stat"><div class="label">Avance</div><div class="value">${progress.toFixed(1)}%</div></div>
+      </div>
+      <div class="progress"><i style="width:${progress.toFixed(1)}%"></i></div>
+    </div>`;
+
   // Balance de liquidación
   let text;
   let cls = 'even';
@@ -223,4 +251,28 @@ export function balanceChart(baseRows, simRows, principal) {
   }
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo restante por mes">
     ${grid}<path class="line-base" d="${path(baseRows)}"/><path class="line-sim" d="${path(simRows)}"/></svg>`;
+}
+
+/* ---------- Documentos ---------- */
+const NO_TAG = 'Sin etiqueta';
+
+export function renderDocs(state, view) {
+  const sel = $('#doc-tag-select');
+  const prev = sel.value;
+  sel.innerHTML = state.docTags.map((t) => `<option>${esc(t)}</option>`).join('') + `<option>${NO_TAG}</option>`;
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+
+  const chip = (label, key, removable) => `<li class="${view.docTag === key ? 'sel' : ''}">
+    <span class="tag-name" data-tag="${esc(key)}">${esc(label)}</span>
+    ${removable ? `<button type="button" data-rename="${esc(key)}" title="Renombrar">✎</button>
+    <button type="button" data-deltag="${esc(key)}" title="Eliminar etiqueta">×</button>` : ''}</li>`;
+  $('#doc-tags').innerHTML = chip('Todas', 'all', false) + state.docTags.map((t) => chip(t, t, true)).join('');
+
+  const list = state.docs.filter((d) => view.docTag === 'all' || d.tag === view.docTag);
+  $('#doc-list').innerHTML = list.length ? list.map((d) => `
+    <div class="doc-item">
+      <div><a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>
+        <span class="tag">${esc(d.tag)}</span><div class="muted">${esc(d.note)}</div></div>
+      <button class="btn small danger" data-deldoc="${d.id}">Eliminar</button>
+    </div>`).join('') : '<p class="muted">Aún no hay enlaces en esta etiqueta.</p>';
 }

@@ -120,3 +120,21 @@ details summary { cursor: pointer; font-weight: 600; margin: .5rem 0; }
   .topbar-in { justify-content: center; }
   .kpi .value { font-size: 1.2rem; }
 }
+
+/* ===== Hero, fotos y documentos ===== */
+.hero { display: grid; grid-template-columns: minmax(220px, 1fr) 1.3fr; gap: 1.2rem; padding: 0; overflow: hidden; }
+.hero .photo { position: relative; min-height: 220px; background: var(--bg); display: flex; align-items: center; justify-content: center; }
+.hero .photo img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.hero .photo .placeholder { text-align: center; color: var(--muted); padding: 1rem; }
+.hero .photo .photo-actions { position: absolute; bottom: .6rem; left: .6rem; display: flex; gap: .4rem; }
+.hero .summary { padding: 1.1rem 1.2rem 1.1rem 0; }
+.hero .summary h2 { margin-top: 0; }
+.hero .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin-top: .6rem; }
+.hero .stat .value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hero .stat .label { color: var(--muted); font-size: .8rem; }
+@media (max-width: 700px) { .hero { grid-template-columns: 1fr; } .hero .summary { padding: 0 1rem 1rem; } }
+.chips .tag-name { cursor: pointer; }
+.chips li.sel { border-color: var(--primary); color: var(--primary); }
+.doc-item { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+.doc-item a { color: var(--primary); font-weight: 600; text-decoration: none; }
+.doc-item a:hover { text-decoration: underline; }
