@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuestro Primer Apto</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <h1>🏠 Nuestro Primer Apto</h1>
+      <div class="seg" id="credit-filter" role="group" aria-label="Filtrar por crédito">
+        <button data-credit="all" class="active">Consolidado</button>
+        <button data-credit="apto">Apartamento</button>
+        <button data-credit="remo">Remodelación</button>
+      </div>
+    </div>
+    <nav class="wrap tabs" id="tabs">
+      <button data-tab="resumen" class="active">Resumen</button>
+      <button data-tab="movimientos">Movimientos</button>
+      <button data-tab="simulador">Simulador</button>
+      <button data-tab="config">Configuración</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- RESUMEN -->
+    <section id="tab-resumen" class="tab">
+      <div id="settlement"></div>
+      <div id="kpis" class="grid two"></div>
+      <h2>Estado de los créditos</h2>
+      <div id="credit-cards" class="grid"></div>
+    </section>
+
+    <!-- MOVIMIENTOS -->
+    <section id="tab-movimientos" class="tab" hidden>
+      <form id="mov-form" class="card form-grid">
+        <h2 id="mov-form-title">Registrar pago o abono</h2>
+        <input type="hidden" name="id">
+        <label>Crédito
+          <select name="credit">
+            <option value="apto">Apartamento</option>
+            <option value="remo">Remodelación</option>
+          </select>
+        </label>
+        <label>Tipo
+          <select name="type">
+            <option value="ordinary">Cuota ordinaria</option>
+            <option value="extra">Abono extraordinario a capital</option>
+          </select>
+        </label>
+        <label>Quién pagó
+          <select name="payer" id="mov-payer"></select>
+        </label>
+        <label>Monto (COP)
+          <input type="number" name="amount" min="1" step="1" required>
+        </label>
+        <label>Fecha
+          <input type="date" name="date" required>
+        </label>
+        <label class="span">Nota
+          <input type="text" name="note" maxlength="120" placeholder="Opcional">
+        </label>
+        <div class="actions span">
+          <button type="submit" class="btn primary" id="mov-submit">Guardar movimiento</button>
+          <button type="button" class="btn" id="mov-cancel" hidden>Cancelar edición</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Historial</h2>
+          <label class="inline">Usuario
+            <select id="mov-filter-user"></select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table id="mov-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULADOR -->
+    <section id="tab-simulador" class="tab" hidden>
+      <form id="sim-form" class="card form-grid" autocomplete="off">
+        <h2>Parámetros del simulador</h2>
+        <label>Crédito
+          <select name="credit">
+            <option value="apto">Apartamento</option>
+            <option value="remo">Remodelación</option>
+          </select>
+        </label>
+        <label>Punto de partida
+          <select name="startFrom">
+            <option value="current">Saldo actual (pagos reales)</option>
+            <option value="initial">Condiciones iniciales</option>
+          </select>
+        </label>
+        <label>Abono extra mensual (COP)
+          <input type="number" name="extraMonthly" min="0" step="1" value="300000">
+        </label>
+        <label>Estrategia de abono
+          <select name="strategy">
+            <option value="reduceTerm">Reducir plazo (mantener cuota)</option>
+            <option value="reduceInstallment">Reducir cuota (mantener plazo)</option>
+          </select>
+        </label>
+        <label>Nuevo plazo (meses)
+          <input type="number" name="newTerm" min="0" step="1" placeholder="Sin cambio">
+        </label>
+        <label>Cuota objetivo (COP)
+          <input type="number" name="targetPayment" min="0" step="1" placeholder="Sin cambio">
+        </label>
+        <label>Tasa de interés anual (%)
+          <input type="number" name="newRate" min="0" step="0.01" placeholder="Sin cambio">
+        </label>
+        <div class="span lumps">
+          <strong>Abonos puntuales</strong>
+          <div class="row">
+            <label class="inline">Mes <input type="number" id="lump-month" min="1" step="1" value="12" style="width:5rem"></label>
+            <label class="inline">Monto <input type="number" id="lump-amount" min="1" step="1" value="5000000"></label>
+            <button type="button" class="btn" id="lump-add">Agregar</button>
+          </div>
+          <ul id="lump-list" class="chips"></ul>
+        </div>
+      </form>
+
+      <div id="sim-results"></div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section id="tab-config" class="tab" hidden>
+      <div class="card form-grid" id="config-users">
+        <h2>Usuarios y regla de división</h2>
+        <label>Nombre usuario 1 <input type="text" id="cfg-name1" maxlength="30"></label>
+        <label>Nombre usuario 2 <input type="text" id="cfg-name2" maxlength="30"></label>
+        <label>% usuario 1 <input type="number" id="cfg-pct1" min="0" max="100" step="1"></label>
+        <label>% usuario 2 <input type="number" id="cfg-pct2" disabled></label>
+      </div>
+
+      <div class="card" id="config-credits">
+        <h2>Parámetros de los créditos</h2>
+        <div class="grid two" id="credit-config"></div>
+        <p class="muted">Cuota base = 0 → se calcula automáticamente con el sistema francés.</p>
+      </div>
+
+      <div class="card">
+        <h2>Datos</h2>
+        <div class="actions">
+          <button class="btn" id="btn-export">Exportar JSON</button>
+          <label class="btn">Importar JSON<input type="file" id="file-import" accept="application/json" hidden></label>
+          <button class="btn danger" id="btn-seed">Restaurar datos de ejemplo</button>
+          <button class="btn danger" id="btn-clear">Borrar todos los movimientos</button>
+        </div>
+        <p class="muted">Todo se guarda automáticamente en este navegador (localStorage).</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

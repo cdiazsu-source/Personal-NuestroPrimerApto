@@ -1,0 +1,9 @@
+{
+  "name": "nuestro-primer-apto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8080"
+  }
+}
