@@ -85,12 +85,12 @@ export function renderResumen(state, view) {
   const initial = ids0.reduce((a, id) => a + state.credits[id].principal, 0);
   const interest = sts.reduce((a, x) => a + x.interestPaid, 0);
   const progress = initial > 0 ? (1 - owed / initial) * 100 : 0;
-  const photoHtml = state.photo
-    ? `<img src="${esc(state.photo)}" alt="Foto del apartamento">` : '<div class="placeholder">🏠<br>Agrega una foto del apto</div>';
+  // Si no hay foto propia, se muestra la imagen del proyecto (assets/proyecto.webp)
+  const photoHtml = `<img src="${esc(state.photo || 'assets/proyecto.webp')}" alt="Imagen del proyecto">`;
   $('#hero').innerHTML = `
     <div class="photo">${photoHtml}
       <div class="photo-actions">
-        <button class="btn small" data-act="photo-add">${state.photo ? 'Cambiar foto' : 'Subir foto'}</button>
+        <button class="btn small" data-act="photo-add">Cambiar foto</button>
         ${state.photo ? '<button class="btn small danger" data-act="photo-del">Quitar</button>' : ''}
       </div></div>
     <div class="summary">
